@@ -38,7 +38,7 @@ model RefreshToken {
   user      User      @relation(fields: [userId], references: [id])
   expiresAt DateTime
   revokedAt DateTime?
-  tokenHash  String
+  tokenHash  String @unique
 }
 
 model BankAccount {

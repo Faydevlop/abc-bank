@@ -10,6 +10,7 @@ interface jwtPayload {
 export const isAuthenticated = async function (req: Request, res: Response) {
   try {
     const token = req.cookies.accessToken;
+    console.log(token, "from auth middleware");
     if (!token) {
       return res.status(401).json({
         status: "success",

@@ -1,5 +1,10 @@
 import express from "express";
-import { register, login, logout } from "../controllers/auth.controller";
+import {
+  register,
+  login,
+  logout,
+  refresh,
+} from "../controllers/auth.controller";
 import { isAuthenticated } from "../middlewares/auth.middleware";
 import { validate } from "../middlewares/validate.middlware";
 import { loginSchema, registerSchema } from "../validations/auth.validator";
@@ -96,11 +101,11 @@ router.post("/register", validate(registerSchema), register);
  *               email:
  *                 type: string
  *                 format: email
- *                 example: athul@example.com
+ *                 example: athul@gmail.com
  *               password:
  *                 type: string
  *                 format: password
- *                 example: StrongPassword123
+ *                 example: athul@123
  *
  *     responses:
  *       200:
@@ -176,5 +181,7 @@ router.post("/login", validate(loginSchema), login);
  *         description: Internal server error
  */
 router.post("/logout", isAuthenticated, logout);
+
+router.get("/refresh", refresh);
 
 export default router;

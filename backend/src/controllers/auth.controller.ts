@@ -6,8 +6,10 @@ import {
   generateRefreshToken,
   hashToken,
 } from "../lib/jwt";
+import jwt from "jsonwebtoken";
 
 const REFRESH_TOKEN_LIFETIME = 7 * 24 * 60 * 60 * 1000;
+const REFRESH_TOKEN_SECRET_KEY = process.env.SECRET_KEY;
 
 //register
 export async function register(
@@ -137,4 +139,88 @@ export async function logout(req: Request, res: Response) {
   });
 }
 
-export default function getMe() {}
+//refresh
+export async function refresh(req: Request, res: Response) {
+  try {
+    const refreshToken = req.cookies.refreshToken;
+
+    if (!refreshToken) {
+      return res.status(401).json({
+        status: "fail",
+        message: "Refresh token not found",
+      });
+    }
+
+    const hashedToken = hashToken(refreshToken);
+    //validating the refresh token
+
+    const isValid = jwt.verify(
+      refreshToken,
+      REFRESH_TOKEN_SECRET_KEY as string,
+    );
+
+    if (!isValid) {
+      return res.status(401).json({
+        status: "success",
+        message: "Invalid Refresh token",
+      });
+    }
+    const storedToken = await prisma.refreshToken.findFirst({
+      where: {
+        tokenHash: hashedToken,
+      },
+    });
+
+    if (
+      !storedToken ||
+      storedToken.revokedAt ||
+      storedToken.expiresAt <= new Date()
+    ) {
+      return res.status(401).json({
+        status: "fail",
+        message: "Invalid or expired refresh token",
+      });
+    }
+
+    await prisma.refreshToken.update({
+      where: {
+        id: storedToken.id,
+      },
+      data: {
+        revokedAt: new Date(Date.now()),
+      },
+    });
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: storedToken.id,
+      },
+    });
+    if (!user) {
+      return res.status(404).json({
+        status: "failed",
+        message: "No such user found",
+      });
+    }
+
+    //new access token, new refresh token,
+    const newAccessToken = generateAccessToken(user.id, user.role);
+
+    res.cookie("accessToken", newAccessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    return res.status(200).json({
+      status: "success",
+      message: "Token rotated successfully",
+    });
+    
+  } catch (e) {
+    console.error("Something went wrong");
+    return res.json(e);
+  }
+}
+// export default function getMe() {}
