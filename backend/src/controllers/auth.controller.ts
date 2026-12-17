@@ -217,10 +217,27 @@ export async function refresh(req: Request, res: Response) {
       status: "success",
       message: "Token rotated successfully",
     });
-    
   } catch (e) {
     console.error("Something went wrong");
     return res.json(e);
   }
 }
-// export default function getMe() {}
+export async function getMe(req: Request, res: Response) {
+  const user = await prisma.user.findUnique({
+    where: {
+      id: req.user?.id,
+    },
+  });
+
+  if (!user) {
+    return res.status(200).json({
+      status: "no user found",
+    });
+  }
+
+  res.json({
+    status: "success",
+    message: "user found successfully",
+    data: user,
+  });
+}

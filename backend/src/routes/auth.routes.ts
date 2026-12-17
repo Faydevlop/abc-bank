@@ -4,6 +4,7 @@ import {
   login,
   logout,
   refresh,
+  getMe,
 } from "../controllers/auth.controller";
 import { isAuthenticated } from "../middlewares/auth.middleware";
 import { validate } from "../middlewares/validate.middlware";
@@ -183,6 +184,8 @@ router.post("/login", validate(loginSchema), login);
 router.post("/logout", isAuthenticated, logout);
 
 router.get("/refresh", refresh);
+
+router.get("/me", isAuthenticated, getMe)
 
 
 /**
