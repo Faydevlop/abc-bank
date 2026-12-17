@@ -28,6 +28,8 @@ model User {
   password     String
   role         Role
   refreshToken RefreshToken[]
+  bankAccount BankAccount?
+
 }
 
 model RefreshToken {
@@ -37,4 +39,14 @@ model RefreshToken {
   expiresAt DateTime
   revokedAt DateTime?
   tokenHash  String
+}
+
+model BankAccount {
+  id String @id @default(uuid())
+  accountNumber Int @unique 
+  balance Decimal
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId  String @unique
+  user User @relation(fields: [userId], references: [id])
 }
