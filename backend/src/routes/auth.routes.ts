@@ -1,6 +1,8 @@
 import express from "express";
 import { register, login, logout } from "../controllers/auth.controller";
 import { isAuthenticated } from "../middlewares/auth.middleware";
+import { validate } from "../middlewares/validate.middlware";
+import { loginSchema, registerSchema } from "../validations/auth.validator";
 
 const router = express.Router();
 
@@ -70,7 +72,7 @@ const router = express.Router();
  *       500:
  *         description: Internal server error
  */
-router.post("/register", register);
+router.post("/register", validate(registerSchema), register);
 
 /**
  * @openapi
@@ -133,7 +135,7 @@ router.post("/register", register);
  *       500:
  *         description: Internal server error
  */
-router.post("/login", login);
+router.post("/login", validate(loginSchema), login);
 
 /**
  * @openapi

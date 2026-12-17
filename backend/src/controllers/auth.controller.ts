@@ -15,28 +15,33 @@ export async function register(
   res: Response,
   next: NextFunction,
 ) {
-  const { name, email, userName, password } = req.body;
+  try {
+    const { name, email, userName, password } = req.body;
 
-  const hashedPassword = await bcrypt.hash(password, 6);
-  const user = await prisma.user.create({
-    data: {
-      name: name,
-      email: email,
-      userName: userName,
-      role: "customer",
-      password: hashedPassword,
-    },
-  });
-  if (!user) {
+    const hashedPassword = await bcrypt.hash(password, 6);
+    const user = await prisma.user.create({
+      data: {
+        name: name,
+        email: email,
+        userName: userName,
+        role: "customer",
+        password: hashedPassword,
+      },
+    });
+    if (!user) {
+      return res.status(200).json({
+        status: "success",
+        message: "failed to create the user",
+      });
+    }
     return res.status(200).json({
       status: "success",
-      message: "failed to create the user",
+      message: "User created successfully",
     });
+  } catch (err) {
+    console.log(err);
+    next(err);
   }
-  return res.status(200).json({
-    status: "success",
-    message: "User created successfully",
-  });
 }
 
 //login
