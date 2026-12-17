@@ -184,4 +184,56 @@ router.post("/logout", isAuthenticated, logout);
 
 router.get("/refresh", refresh);
 
+
+/**
+ * @swagger
+ * /api/auth/refresh:
+ *   post:
+ *     summary: Refresh access token
+ *     description: |
+ *       Generates a new access token using the refresh token stored in an HTTP-only cookie.
+ *       The refresh token must be valid, not revoked, and not expired.
+ *       The endpoint validates the refresh token against the database before issuing a new access token.
+ *     tags:
+ *       - Authentication
+ *     security:
+ *       - RefreshTokenCookie: []
+ *     responses:
+ *       200:
+ *         description: Access token refreshed successfully
+ *         headers:
+ *           Set-Cookie:
+ *             description: New access token cookie.
+ *             schema:
+ *               type: string
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 message:
+ *                   type: string
+ *                   example: Token rotated successfully
+ *       401:
+ *         description: Refresh token missing, invalid, revoked, or expired
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: fail
+ *                 message:
+ *                   type: string
+ *                   example: Invalid or expired refresh token
+ *       404:
+ *         description: User associated with the refresh token not found
+ *       500:
+ *         description: Internal server error
+ */
+
 export default router;
